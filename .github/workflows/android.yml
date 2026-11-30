@@ -1,4 +1,5 @@
-# Builds the Vayeshev Android app on every change to main and publishes it as a release.
+# Builds the Vayeshev Android app on every change to app/, data/ or this file on main, and
+# publishes it as a release.
 # The newest app is always at:
 #   https://github.com/craftlinecabinet-bit/vayeshev-leining/releases/latest/download/Vayeshev.apk
 name: Build the Android app
