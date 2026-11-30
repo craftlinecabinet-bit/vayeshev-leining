@@ -1,0 +1,107 @@
+# Builds the Vayeshev Android app on every change to main and publishes it as a release.
+# The newest app is always at:
+#   https://github.com/craftlinecabinet-bit/vayeshev-leining/releases/latest/download/Vayeshev.apk
+name: Build the Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'data/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+env:
+  # Fingerprint of the one signing key (its certificate is public; the key itself is the
+  # ANDROID_SIGNING secret). A build signed with any other key is refused, because Android
+  # would not install it over the app already on the phone.
+  CERT_SHA256: f6c267e810cc1dcb6af754fb32467f7234d05f8e4e3925b95d0a1ab184795eb5
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the screens
+        working-directory: app
+        run: |
+          set -o pipefail
+          { npm ci --no-audit --no-fund && npm run build && npx cap sync android; } 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Signing key
+        id: key
+        env:
+          SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          S=$(printf '%s' "$SIGNING" | tr -d ' \r\n\t')
+          if [ -z "$S" ]; then
+            echo "::warning::No ANDROID_SIGNING secret yet. Building to check the code, but not publishing."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PW="${S%%:*}"
+          echo "::add-mask::$PW"
+          printf '%s' "${S#*:}" | base64 -d > "$RUNNER_TEMP/release.p12"
+          { echo "VAYESHEV_KEYSTORE=$RUNNER_TEMP/release.p12"; echo "VAYESHEV_KEYSTORE_PASSWORD=$PW"; } >> "$GITHUB_ENV"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app
+        working-directory: app/android
+        env:
+          VAYESHEV_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Check the signature
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=app/android/app/build/outputs/apk/release/app-release.apk
+          "$BT/apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/cert.txt"
+          if ! grep -qi "SHA-256 digest: $CERT_SHA256" "$RUNNER_TEMP/cert.txt"; then
+            echo "::error::The app was signed with a different key. Not publishing."
+            exit 1
+          fi
+          cp "$APK" "$RUNNER_TEMP/Vayeshev.apk"
+
+      - name: Publish
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=${{ github.run_number }}
+          gh release create "v0.1.$N" "$RUNNER_TEMP/Vayeshev.apk" \
+            --target "$GITHUB_SHA" --title "Vayeshev 0.1.$N" \
+            --notes "$(git log -1 --pretty=%s)" --latest
+
+      # Build logs on GitHub need a sign-in to read; this copy can be read without one.
+      - name: Save the log of a failed build
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f "$RUNNER_TEMP/build.log" ] || echo "Failed before the build started." > "$RUNNER_TEMP/build.log"
+          gh release view build-log > /dev/null 2>&1 || \
+            gh release create build-log --prerelease --title "Build log (latest failure)" --notes "Log of the most recent failed build."
+          gh release upload build-log "$RUNNER_TEMP/build.log" --clobber

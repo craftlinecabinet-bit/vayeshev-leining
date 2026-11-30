@@ -1,0 +1,87 @@
+@font-face {
+  font-family: 'Taamey D';
+  src: url('/data/Taamey_D.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  --blue: #1d4a87;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --ink: #1b2330;
+  --muted: #5b6678;
+  --line: #d9dfe8;
+  --hi: #fff1a8;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+header {
+  background: var(--blue);
+  color: #fff;
+  padding: 18px 16px 14px;
+}
+header h1 { margin: 0; font-size: 26px; }
+.sub { margin: 4px 0 0; opacity: 0.9; }
+
+.card {
+  background: var(--card);
+  margin: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.card h2 { margin: 0 0 8px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.card h3 { margin: 14px 0 4px; font-size: 15px; color: var(--muted); }
+.num {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--blue); color: #fff; font-size: 15px;
+}
+
+button {
+  font: inherit;
+  border: 1px solid var(--blue);
+  background: #fff;
+  color: var(--blue);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+button.big {
+  display: block; width: 100%;
+  background: var(--blue); color: #fff;
+  font-size: 19px; font-weight: 600;
+  padding: 14px; margin-top: 8px;
+}
+button:disabled { opacity: 0.45; }
+
+.pasuk {
+  font-family: 'Taamey D', 'Times New Roman', serif;
+  font-size: 32px;
+  line-height: 1.9;
+  margin: 6px 0 0;
+  text-align: right;
+}
+.pasuk .w { border-radius: 6px; padding: 0 2px; transition: background 0.08s; }
+.pasuk .w.on { background: var(--hi); }
+.ref { margin: 0; color: var(--muted); font-size: 14px; text-align: right; }
+.muted { color: var(--muted); }
+
+.bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 6px 0; }
+#dl-fill { height: 100%; width: 0; background: var(--blue); }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+#errors { margin: 0; padding-left: 18px; font-size: 14px; }
+
+footer { color: var(--muted); font-size: 12px; padding: 4px 16px 24px; }

@@ -3,3 +3,10 @@
 audio/
 node_modules/
 MAM-basics/
+# App build output and generated copies (the sources live in data/)
+app/dist/
+app/public/data/
+# Signing keys never go in this public repository
+*.p12
+*.jks
+*.keystore
