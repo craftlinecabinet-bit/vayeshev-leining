@@ -1,0 +1,482 @@
+{
+ "_about": "Written content from the first version of the app, for reuse in the rebuild. Plain-English explanations are original to this project.",
+ "trop_glyph": {
+  "sof_pasuk": "ֽ׃",
+  "esnachta": "֑",
+  "segol": "֒",
+  "shalsheles": "֓",
+  "zakef_katon": "֔",
+  "zakef_godol": "֕",
+  "tipcha": "֖",
+  "revii": "֗",
+  "zarka": "֮",
+  "pashta": "֙",
+  "yesiv": "֚",
+  "tevir": "֛",
+  "geresh": "֜",
+  "gershayim": "֞",
+  "karnei_para": "֟",
+  "telisha_gedola": "֠",
+  "pazer": "֡",
+  "munach": "֣",
+  "mahpach": "֤",
+  "mercha": "֥",
+  "mercha_kefula": "֦",
+  "darga": "֧",
+  "kadma": "֨",
+  "telisha_ketana": "֩",
+  "yerach_ben_yomo": "֪",
+  "munach_legarmeh": "֣ ׀"
+ },
+ "trop_role": {
+  "sof_pasuk": "The full stop at the end of every pasuk.",
+  "esnachta": "The big pause in the middle. It splits the pasuk into two halves.",
+  "tipcha": "A medium stop that comes just before Esnachta or Sof Pasuk, very often with a Mercha in front of it.",
+  "segol": "A strong pause in the first half of a pasuk, used in place of Zakef. Three dots above, at the end of the word.",
+  "shalsheles": "The rare long zig-zag note. It appears once in your leining, on וַיְמָאֵן (39:8), when Yosef refuses.",
+  "zakef_katon": "A strong pause inside a half-pasuk. Two dots above the word.",
+  "zakef_godol": "Same strength as Zakef Katon, for a word standing on its own; sung longer and fuller.",
+  "revii": "A middle-strength pause. A single diamond dot above.",
+  "zarka": "Leads into Segol. Sits above, at the very end of the word.",
+  "pashta": "A pause that sets up Zakef. Sits above, at the end of the word; doubled when the stress is earlier.",
+  "yesiv": "Takes the place of Pashta on a short word with nothing before it. Sits below, before the first letter.",
+  "tevir": "A pause that leads toward Tipcha. Often has Mercha or Darga before it.",
+  "geresh": "A smaller pause, often right after Kadma (\"Kadma v'Azla\").",
+  "gershayim": "In the Geresh family, a smaller pause. A double mark above.",
+  "karnei_para": "A very rare long pause.",
+  "telisha_gedola": "A small pause sitting above the start of the word.",
+  "pazer": "A long, flowery small pause. Rare in your leining (3 times).",
+  "munach_legarmeh": "A Munach with a line after it. It makes a small pause, usually before Revi'i.",
+  "munach": "A connector that carries you into the next stop (Esnachta, Zakef, Revi'i, Segol, Pazer and others).",
+  "mahpach": "A connector, almost always right before Pashta. A small sideways v below.",
+  "mercha": "A connector into Tipcha, Sof Pasuk or Tevir.",
+  "mercha_kefula": "A rare double Mercha.",
+  "darga": "A connector into Tevir.",
+  "kadma": "A connector into Pashta or Geresh. Looks like Pashta but sits on the stressed letter, not at the end.",
+  "telisha_ketana": "A connector in the Geresh family. Sits above, at the end of the word.",
+  "yerach_ben_yomo": "A rare connector shaped like a crescent below."
+ },
+ "trop_position": {
+  "pashta": "above, end of word",
+  "zarka": "above, end of word",
+  "segol": "above, end of word",
+  "telisha_ketana": "above, end of word",
+  "telisha_gedola": "above, start of word",
+  "yesiv": "below, start of word",
+  "munach": "below",
+  "mercha": "below",
+  "tipcha": "below",
+  "esnachta": "below",
+  "sof_pasuk": "below + ׃",
+  "mahpach": "below",
+  "darga": "below",
+  "tevir": "below",
+  "mercha_kefula": "below",
+  "yerach_ben_yomo": "below",
+  "zakef_katon": "above",
+  "zakef_godol": "above",
+  "revii": "above",
+  "kadma": "above",
+  "geresh": "above",
+  "gershayim": "above",
+  "pazer": "above",
+  "shalsheles": "above",
+  "karnei_para": "above",
+  "munach_legarmeh": "below + line"
+ },
+ "trop_confusable_with": {
+  "mercha": [
+   "munach",
+   "tipcha",
+   "mahpach",
+   "tevir"
+  ],
+  "munach": [
+   "mercha",
+   "mahpach",
+   "kadma",
+   "munach_legarmeh"
+  ],
+  "tipcha": [
+   "mercha",
+   "tevir",
+   "munach",
+   "esnachta"
+  ],
+  "esnachta": [
+   "sof_pasuk",
+   "zakef_katon",
+   "tipcha",
+   "segol"
+  ],
+  "sof_pasuk": [
+   "esnachta",
+   "tipcha",
+   "zakef_katon"
+  ],
+  "zakef_katon": [
+   "zakef_godol",
+   "pashta",
+   "revii",
+   "segol"
+  ],
+  "zakef_godol": [
+   "zakef_katon",
+   "pashta",
+   "revii",
+   "shalsheles"
+  ],
+  "pashta": [
+   "kadma",
+   "zakef_katon",
+   "yesiv",
+   "zarka"
+  ],
+  "kadma": [
+   "pashta",
+   "mahpach",
+   "munach",
+   "geresh"
+  ],
+  "mahpach": [
+   "yesiv",
+   "munach",
+   "kadma",
+   "mercha"
+  ],
+  "yesiv": [
+   "mahpach",
+   "pashta",
+   "munach"
+  ],
+  "revii": [
+   "zakef_katon",
+   "munach_legarmeh",
+   "pashta",
+   "geresh"
+  ],
+  "tevir": [
+   "tipcha",
+   "darga",
+   "mercha",
+   "revii"
+  ],
+  "darga": [
+   "tevir",
+   "mercha",
+   "munach"
+  ],
+  "segol": [
+   "zarka",
+   "zakef_katon",
+   "esnachta"
+  ],
+  "zarka": [
+   "segol",
+   "pashta",
+   "telisha_ketana"
+  ],
+  "geresh": [
+   "gershayim",
+   "kadma",
+   "telisha_ketana"
+  ],
+  "gershayim": [
+   "geresh",
+   "revii",
+   "kadma"
+  ],
+  "telisha_ketana": [
+   "telisha_gedola",
+   "kadma",
+   "pashta"
+  ],
+  "telisha_gedola": [
+   "telisha_ketana",
+   "pazer",
+   "geresh"
+  ],
+  "pazer": [
+   "telisha_gedola",
+   "revii",
+   "geresh"
+  ],
+  "munach_legarmeh": [
+   "munach",
+   "revii",
+   "pazer"
+  ],
+  "shalsheles": [
+   "pazer",
+   "zarka",
+   "segol"
+  ]
+ },
+ "trop_common_distractors": [
+  "mercha",
+  "munach",
+  "tipcha",
+  "zakef_katon",
+  "pashta",
+  "revii",
+  "esnachta",
+  "tevir",
+  "mahpach",
+  "kadma"
+ ],
+ "vowel_names": {
+  "ְ": [
+   "sheva",
+   "a quick 'e', or silent"
+  ],
+  "ֱ": [
+   "chataf segol",
+   "'eh'"
+  ],
+  "ֲ": [
+   "chataf patach",
+   "'ah'"
+  ],
+  "ֳ": [
+   "chataf kamatz",
+   "'aw'"
+  ],
+  "ִ": [
+   "chirik",
+   "'ee'"
+  ],
+  "ֵ": [
+   "tzeirei",
+   "'ei'"
+  ],
+  "ֶ": [
+   "segol",
+   "'eh'"
+  ],
+  "ַ": [
+   "patach",
+   "'ah'"
+  ],
+  "ָ": [
+   "kamatz",
+   "'aw'"
+  ],
+  "ֹ": [
+   "cholam",
+   "'oi' (or your shul's cholam)"
+  ],
+  "ֺ": [
+   "cholam",
+   "'oi'"
+  ],
+  "ֻ": [
+   "kubutz",
+   "'oo'"
+  ],
+  "ׇ": [
+   "kamatz katan",
+   "'aw'"
+  ]
+ },
+ "letter_names": {
+  "א": "alef",
+  "ב": "beis",
+  "ג": "gimmel",
+  "ד": "dalet",
+  "ה": "hei",
+  "ו": "vav",
+  "ז": "zayin",
+  "ח": "ches",
+  "ט": "tes",
+  "י": "yud",
+  "כ": "kaf",
+  "ך": "kaf",
+  "ל": "lamed",
+  "מ": "mem",
+  "ם": "mem",
+  "נ": "nun",
+  "ן": "nun",
+  "ס": "samech",
+  "ע": "ayin",
+  "פ": "pei",
+  "ף": "pei",
+  "צ": "tzadi",
+  "ץ": "tzadi",
+  "ק": "kuf",
+  "ר": "reish",
+  "ש": "shin",
+  "ת": "sav"
+ },
+ "sheva_rule_explanations": {
+  "start": "First letter of the word: a sheva there is always said.",
+  "second": "Two shevas in a row in the middle of a word: the first is silent, the second is said.",
+  "after_na": "This comes right after a sheva that is said, so this one is silent.",
+  "dagesh": "The letter has a dagesh chazak (a doubling dagesh), so its sheva is said.",
+  "twin": "It sits under the first of two identical letters, so it is said.",
+  "long": "It follows a long vowel (kamatz, tzeirei, cholam, shuruk or chirik with a yud), so it is said.",
+  "long_meteg": "It follows a long vowel marked with a meteg, so it is said.",
+  "short": "It follows a short vowel (patach, segol, chirik, kubutz), which closes the syllable, so it is silent."
+ },
+ "lookalike_notes": {
+  "את": "אֶת־ (es) is joined to the next word; אֵת (eis) stands alone. אַתְּ (at) in 39:9 means \"you\" (she is his wife).",
+  "אל": "אֶל (el) means \"to\". אַל (al) means \"don't\": Reuven saying \"don't spill blood\", \"don't lay a hand\".",
+  "ויאמר": "וַיֹּאמֶר (vayomer) is the normal form. At a big pause it becomes וַיֹּאמַר (vayomar), as in 37:30.",
+  "אתו": "אֹתוֹ (oso) means \"him\". אִתּוֹ (ito) means \"with him\": \"Hashem was with him\".",
+  "אחיו": "אֶחָיו (echov) means \"his brothers\". אָחִיו (ochiv) means \"his brother\". The scroll letters are the same; the story tells you which.",
+  "לאחיו": "לְאֶחָיו (l'echov), to his brothers; לְאָחִיו (l'ochiv), to his brother (Onan, 38:9).",
+  "אחיך": "אַחֶיךָ (achecho), your brothers; אָחִיךָ (ochicho), your brother (Yehuda to Onan, 38:8).",
+  "ואת": "וְאֶת־ (v'es) is joined to the next word; וְאֵת (v'eis) stands alone.",
+  "הוא": "The Torah writes הוא for both. Pointed הוּא it is \"hu\" (he); pointed הִוא it is \"hi\" (she), whenever it is about Tamar or Bas Shua.",
+  "והוא": "Same as הוא: וְהוּא (v'hu) is he; וְהִוא (v'hi) is she.",
+  "בן": "בֶּן־ (ben) is joined to the next word. בֵּן (bein) stands alone, \"a son\", in 38:3–5.",
+  "מה": "מָה (mo) or מַה (mah), depending on the next word.",
+  "בבית": "בְּבֵית (b'veis), in the house of; בַּבַּיִת (babayis), in the house; at a pause it becomes בַּבָּיִת (baboyis).",
+  "בני": "בְּנֵי (b'nei) means \"sons of\". בְּנִי / בְנִי (b'ni / v'ni) means \"my son\".",
+  "בא": "בָּא (bo, kamatz) means \"came\" or \"coming\". בֹּא (boi, cholam) is \"come!\" (38:8).",
+  "ויתן": "וַיִּתֵּן (vayitein) is normal; joined by a maqaf it shortens to וַיִּתֶּן־ (vayiten).",
+  "אתם": "אֹתָם (osom) means \"them\". אִתָּם (itom) means \"with them\" (40:4).",
+  "ויבא": "וַיָּבֵא (vayovei) means \"he brought\" (37:2, the bad report). וַיָּבֹא (vayovo) means \"he came\".",
+  "שמו": "שְׁמוֹ (sh'mo) means \"his name\". שָׂמוּ (somu) means \"they put\" (40:15).",
+  "נתן": "נָתַן (nosan) means \"gave\"; נָתָן (noson) at a pause; נְתׇן (n'son) means \"giving\" (38:9).",
+  "וישב": "וַיֵּשֶׁב (vayeishev), he settled (37:1); וַיָּשׇׁב (vayoshov), he returned; וַיָּשֶׁב (vayoshev), he restored the butler (40:21).",
+  "עשה": "עָשָׂה (osoh) means \"did\". עֹשֶׂה (oseh) means \"does\" or \"was doing\".",
+  "רעה": "רֹעֶה (ro'eh) means \"shepherding\". רָעָה (ro'oh) means \"bad\" or \"evil\".",
+  "אחר": "אַחַר (achar) means \"after\". אַחֵר (acheir) means \"another\" (37:9, another dream).",
+  "לך": "לְךָ (l'cho), to you; לֶךְ (lech), go!; לָךְ (loch), to you (feminine, or at a pause).",
+  "וכל": "וְכׇל־ (v'chol) is joined to the next word; וְכֹל (v'choil) stands alone.",
+  "מכל": "מִכׇּל־ (mikol) is joined to the next word; מִכֹּל (mikoil) stands alone.",
+  "מצרים": "מִצְרַיִם (mitzrayim) normally; מִצְרָיִם (mitzroyim) at a pause.",
+  "לפני": "לִפְנֵי (lifnei) means \"before\". לְפָנָי (l'fonai) means \"before me\" (40:9).",
+  "ביום": "בַּיּוֹם (bayom), on the day; בְּיוֹם (b'yom), on the day of.",
+  "ויגד": "וַיַּגֵּד (vayageid), he told; וַיֻּגַּד (vayugad), it was told.",
+  "בנו": "בָּנוּ (bonu) means \"over us\" or \"at us\". בְּנוֹ (b'no) means \"his son\".",
+  "רעים": "רֹעִים (ro'im, cholam) means \"shepherding\". רָעִים (ro'im, kamatz) means \"sad\" or \"bad\" (40:7).",
+  "כסף": "כֶּסֶף (kesef) normally; כָּסֶף (kosef) at a pause.",
+  "אלי": "אֵלַי (eilai) normally; אֵלָי (eiloi) at a pause.",
+  "שני": "שָׁנִי (shoni) is the scarlet thread. שְׁנֵי (sh'nei) means \"two of\".",
+  "במשמר": "בְּמִשְׁמַר (b'mishmar) normally; בְּמִשְׁמָר (b'mishmor) at a pause.",
+  "ראשי": "רֹאשִׁי (roshi) means \"my head\". רָאשֵׁי (roshei) means \"the heads of\" (7:2).",
+  "עשרה": "עֶשְׂרֵה (esrei), as in seventeen; עֲשָׂרָה (asoroh), ten.",
+  "חלמתי": "חָלַמְתִּי (cholamti) normally; חָלָמְתִּי (cholomti) at a pause.",
+  "המלך": "הֲמָלֹךְ (hamoloch) means \"will you rule?\" (37:8). הַמֶּלֶךְ (hamelech) means \"the king\".",
+  "ארצה": "אַרְצָה (artzoh), to the ground; אָרְצָה (ortzoh) at a pause.",
+  "ראה": "רְאֵה (r'ei) means \"go see!\". רֹאֶה (ro'eh) means \"sees\".",
+  "הכתנת": "Two forms of \"the coat\": הַכֻּתֹּנֶת (hakutoines) and הַכְּתֹנֶת (hak'soines).",
+  "טרף": "טָרֹף טֹרַף (toroif toraf): \"torn, torn to pieces\". Two different vowel patterns, side by side.",
+  "בעת": "בָּעֵת (bo'eis), at that time; בְּעֵת (b'eis), at the time of.",
+  "הדרך": "הַדֶּרֶךְ (haderech) normally; הַדָּרֶךְ (hadorech) at a pause.",
+  "תתן": "תִּתֵּן (titein) normally; תִּתֶּן־ (titen) when joined by a maqaf.",
+  "אדני": "אֲדֹנִי (adoni) means \"my master\". אֲדֹנֵי (adonei) means \"the master of\".",
+  "אתי": "אִתִּי (iti) means \"with me\". אֹתִי (osi) means \"me\".",
+  "אותך": "אוֹתָךְ (osoch), you (feminine, 39:9); אוֹתְךָ (os'cho), you (40:19).",
+  "ראשך": "רֹאשֶׁךָ (roshecho) at a pause; רֹאשְׁךָ (rosh'cho) normally.",
+  "פתר": "פָּתַר (posar) normally; פָּתָר (posor) at a pause."
+ },
+ "story_markers": [
+  {
+   "at": "G37:1",
+   "text": "Yaakov settles in Canaan. Yosef, seventeen, brings bad reports about his brothers. Yaakov loves him most and makes him a special coat, and the brothers hate him."
+  },
+  {
+   "at": "G37:5",
+   "text": "Yosef's first dream: the brothers' sheaves bow to his. They hate him even more."
+  },
+  {
+   "at": "G37:9",
+   "text": "The second dream: sun, moon and eleven stars. Yaakov scolds him, but keeps the matter in mind."
+  },
+  {
+   "at": "G37:12",
+   "text": "Yaakov sends Yosef to check on his brothers at Shechem. A man finds him wandering and points him to Dosan."
+  },
+  {
+   "at": "G37:18",
+   "text": "The brothers plot to kill him. Reuven talks them into throwing him into a pit instead."
+  },
+  {
+   "at": "G37:23",
+   "text": "They strip off his coat and throw him into the empty pit. A caravan passes; Yehuda says \"let's sell him\"; he is taken to Egypt."
+  },
+  {
+   "at": "G37:29",
+   "text": "Reuven comes back to an empty pit. They dip the coat in blood and bring it to Yaakov, who mourns and refuses comfort."
+  },
+  {
+   "at": "G37:36",
+   "text": "Yosef is sold in Egypt to Potiphar."
+  },
+  {
+   "at": "G38:1",
+   "text": "Yehuda marries. His sons Er and Onan die, and he tells Tamar to wait for Shelah."
+  },
+  {
+   "at": "G38:12",
+   "text": "Tamar sits by the road at Einayim. Yehuda leaves his seal, cord and staff as a pledge."
+  },
+  {
+   "at": "G38:20",
+   "text": "Yehuda's friend goes to pay her, but she can't be found."
+  },
+  {
+   "at": "G38:24",
+   "text": "Tamar is brought out to be burned. She sends the pledge, and Yehuda admits, \"She is more righteous than I.\""
+  },
+  {
+   "at": "G38:27",
+   "text": "Twins are born: Peretz, and Zerach with the scarlet thread."
+  },
+  {
+   "at": "G39:1",
+   "text": "Yosef in Potiphar's house. Hashem is with him and everything he does succeeds."
+  },
+  {
+   "at": "G39:7",
+   "text": "Potiphar's wife pressures him day after day. He refuses (the Shalsheles on וַיְמָאֵן) and runs out, leaving his garment."
+  },
+  {
+   "at": "G39:13",
+   "text": "She accuses him, and Potiphar puts him in prison."
+  },
+  {
+   "at": "G39:21",
+   "text": "Even in prison Hashem is with him. The warden puts him in charge."
+  },
+  {
+   "at": "G40:1",
+   "text": "Pharaoh's butler and baker are jailed with Yosef. Both dream on the same night."
+  },
+  {
+   "at": "G40:9",
+   "text": "The butler's dream: a vine with three branches. In three days he'll be restored. Yosef asks to be remembered."
+  },
+  {
+   "at": "G40:16",
+   "text": "The baker's dream: three baskets. In three days he'll be hanged."
+  },
+  {
+   "at": "G40:20",
+   "text": "Pharaoh's birthday: the butler is restored, the baker is hanged, and the butler forgets Yosef."
+  },
+  {
+   "at": "N7:1",
+   "text": "The day Moshe finished the Mishkan. The nesi'im bring six wagons and twelve oxen, given to the Levi'im."
+  },
+  {
+   "at": "N7:10",
+   "text": "The nesi'im bring their dedication offerings, one nasi a day."
+  },
+  {
+   "at": "N7:12",
+   "text": "Day one: Nachshon ben Aminadav, of Yehuda, and his offering."
+  }
+ ],
+ "fessel_shiur_ids_by_aliyah": {
+  "1": 1005617,
+  "2": 1005618,
+  "3": 1005619,
+  "4": 1005620,
+  "5": 1005621,
+  "6": 1005622,
+  "7": 1005623
+ }
+}

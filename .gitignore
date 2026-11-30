@@ -1,0 +1,5 @@
+# Rabbi Fessel recordings are downloaded locally, never committed
+*.mp3
+audio/
+node_modules/
+MAM-basics/
