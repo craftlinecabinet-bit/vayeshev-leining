@@ -10,3 +10,6 @@ app/public/data/
 *.p12
 *.jks
 *.keystore
+
+# Timing Checker backups stay on this computer
+tools/timing_checker/backups/

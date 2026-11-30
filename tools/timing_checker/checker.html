@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing Checker</title>
+<style>
+  @font-face { font-family: 'Taamey D'; src: url('/Taamey_D.woff2') format('woff2'); }
+  :root { --blue:#1d4a87; --bg:#f4f6fa; --line:#d9dfe8; --muted:#5b6678; --ok:#1f7a3a; --hi:#fff1a8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:#1b2330; font:16px/1.45 system-ui, 'Segoe UI', sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--blue); color:#fff; padding:10px 16px; }
+  header h1 { margin:0 0 6px; font-size:20px; }
+  #tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  #tabs button { background:#fff2; color:#fff; border:1px solid #fff6; }
+  #tabs button.on { background:#fff; color:var(--blue); }
+  #saved { font-size:13px; opacity:.9; margin-top:4px; }
+  main { max-width:900px; margin:0 auto; padding:12px 16px 60px; }
+  .help { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; color:var(--muted); }
+  .help b { color:#1b2330; }
+  .p { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+  .p.done { border-color:var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+  .top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .ref { font-weight:700; font-size:18px; }
+  .heb { font-family:'Taamey D', serif; font-size:28px; line-height:1.9; direction:rtl; text-align:right; margin:4px 0 8px; }
+  .heb span { border-radius:5px; padding:0 2px; }
+  .heb span.on { background:var(--hi); }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0; }
+  .row .lbl { width:44px; color:var(--muted); }
+  .row .t { font-variant-numeric:tabular-nums; width:64px; }
+  button { font:inherit; border:1px solid var(--blue); background:#fff; color:var(--blue); border-radius:8px; padding:5px 10px; cursor:pointer; }
+  button.main { background:var(--blue); color:#fff; }
+  button:disabled { opacity:.4; cursor:default; }
+  label.ok { margin-left:auto; display:flex; align-items:center; gap:6px; font-weight:600; color:var(--ok); cursor:pointer; }
+  label.ok input { width:20px; height:20px; }
+  .tap { background:#fffbe6; border:1px solid #e8d77a; border-radius:8px; padding:8px; margin-top:6px; }
+  .tap button.big { font-size:20px; padding:10px 24px; }
+  .warn { color:#a33; }
+  #loading { padding:30px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Timing Checker</h1>
+  <div id="tabs"></div>
+  <div id="saved">Loading…</div>
+</header>
+<main>
+  <div class="help">
+    For each pasuk: press <b>▶ Hear start</b>. It should begin right on the first word, with nothing
+    of the pasuk before it. If it starts late or early, use <b>Earlier</b> or <b>Later</b> (each press
+    moves it a tenth of a second) and listen again. Then press <b>▶ Hear end</b>: it should finish the
+    last word, with nothing of the next pasuk. When both are right, tick <b>Looks right</b>.
+    <b>▶ Whole pasuk</b> lights up each word as it is sung; if the lighting is clearly off, press
+    <b>Tap the words</b> and tap the big button as each new word begins. Everything saves by itself.
+  </div>
+  <div id="list"><div id="loading">Loading the recording…</div></div>
+</main>
+<script>
+const NAMES = ['', 'Rishon', 'Sheni', 'Shlishi', "Revi'i", 'Chamishi', 'Shishi', "Shevi'i"];
+let data, timings, aliyah = 1, ctx, buffers = {}, playing = null, saveTimer = null;
+
+const r2 = (x) => Math.round(x * 100) / 100;
+const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
+
+async function init() {
+  [data, timings] = await Promise.all([
+    fetch('/data.json').then((r) => r.json()),
+    fetch('/timings.json').then((r) => r.json()),
+  ]);
+  const tabs = document.getElementById('tabs');
+  for (let a = 1; a <= 7; a++) {
+    const b = document.createElement('button');
+    b.id = 'tab' + a;
+    b.onclick = () => show(a);
+    tabs.appendChild(b);
+  }
+  updateTabs();
+  document.getElementById('saved').textContent = 'Every change saves by itself.';
+  show(1);
+}
+
+function updateTabs() {
+  for (let a = 1; a <= 7; a++) {
+    const ps = timings.aliyos[a]?.pesukim || [];
+    const done = ps.filter((p) => p.checked).length;
+    const b = document.getElementById('tab' + a);
+    b.textContent = `${NAMES[a]} ${done}/${ps.length}`;
+    b.classList.toggle('on', a === aliyah);
+  }
+}
+
+async function getBuffer(a) {
+  if (buffers[a]) return buffers[a];
+  ctx = ctx || new AudioContext();
+  const shiur = timings.aliyos[a].shiur;
+  const res = await fetch(`/audio/${shiur}.mp3`);
+  if (!res.ok) throw new Error(`The recording ${shiur}.mp3 is not in the audio folder.`);
+  buffers[a] = await ctx.decodeAudioData(await res.arrayBuffer());
+  return buffers[a];
+}
+
+async function show(a) {
+  stop();
+  aliyah = a;
+  updateTabs();
+  const list = document.getElementById('list');
+  list.innerHTML = '<div id="loading">Loading the recording…</div>';
+  let buf;
+  try { buf = await getBuffer(a); } catch (e) { list.innerHTML = `<p class="warn">${e.message}</p>`; return; }
+  const al = timings.aliyos[a];
+  list.innerHTML = '';
+  if (Math.abs(buf.duration - al.duration) > 1) {
+    list.innerHTML = `<p class="warn">This recording is ${buf.duration.toFixed(1)} s long, but the timings were made for ${al.duration} s. The recording may have been replaced; the times may all be off.</p>`;
+  }
+  al.pesukim.forEach((p, i) => list.appendChild(card(p, i)));
+}
+
+function card(p, i) {
+  const v = data.verses[p.vi];
+  const el = document.createElement('div');
+  el.className = 'p' + (p.checked ? ' done' : '');
+  el.innerHTML = `
+    <div class="top"><span class="ref">${v.c}:${v.v}</span>
+      <label class="ok"><input type="checkbox" ${p.checked ? 'checked' : ''}> Looks right</label></div>
+    <div class="heb">${v.w.map((w) => `<span>${w.p}</span>`).join(' ')}</div>
+    <div class="row"><span class="lbl">Start</span><span class="t ts"></span>
+      <button class="main hs">▶ Hear start</button>
+      <button class="se">Earlier</button><button class="sl">Later</button></div>
+    <div class="row"><span class="lbl">End</span><span class="t te"></span>
+      <button class="main he">▶ Hear end</button>
+      <button class="ee">Earlier</button><button class="el">Later</button></div>
+    <div class="row"><button class="wp">▶ Whole pasuk</button><button class="tp">Tap the words</button>
+      <button class="st">■ Stop</button></div>
+    <div class="tapbox"></div>`;
+  const q = (s) => el.querySelector(s);
+  const spans = [...el.querySelectorAll('.heb span')];
+  const refresh = () => { q('.ts').textContent = fmt(p.start); q('.te').textContent = fmt(p.end); };
+  refresh();
+  const changed = () => { p.checked = false; q('.ok input').checked = false; el.classList.remove('done'); refresh(); save(); updateTabs(); };
+  const moveStart = (d) => { p.start = r2(Math.max(0, p.start + d)); fixWords(p, v.w.length); changed(); play(p.start, p.start + 2); };
+  const moveEnd = (d) => { p.end = r2(Math.max(p.start + 0.5, p.end + d)); fixWords(p, v.w.length); changed(); play(p.end - 2, p.end); };
+  q('.hs').onclick = () => play(p.start, Math.min(p.end, p.start + 2));
+  q('.he').onclick = () => play(Math.max(p.start, p.end - 2), p.end);
+  q('.se').onclick = () => moveStart(-0.1);
+  q('.sl').onclick = () => moveStart(0.1);
+  q('.ee').onclick = () => moveEnd(-0.1);
+  q('.el').onclick = () => moveEnd(0.1);
+  q('.st').onclick = stop;
+  q('.wp').onclick = () => { fixWords(p, v.w.length); play(p.start, p.end, 1, (t) => highlight(spans, p.words, t)); };
+  q('.ok input').onchange = (e) => { p.checked = e.target.checked; el.classList.toggle('done', p.checked); save(); updateTabs(); };
+  q('.tp').onclick = () => tapAlong(p, v, spans, q('.tapbox'), changed);
+  return el;
+}
+
+// Keep the word times inside the pasuk and back to back.
+function fixWords(p, n) {
+  let w = p.words && p.words.length === n ? p.words : null;
+  if (!w) {
+    const d = (p.end - p.start) / n;
+    w = Array.from({ length: n }, (_, k) => [p.start + k * d, p.start + (k + 1) * d]);
+  }
+  const starts = w.map((x) => x[0]);
+  starts[0] = p.start;
+  for (let k = 1; k < n; k++) starts[k] = Math.min(Math.max(starts[k], starts[k - 1] + 0.05), p.end - 0.05 * (n - k));
+  p.words = starts.map((s, k) => [r2(s), r2(k < n - 1 ? starts[k + 1] : p.end)]);
+}
+
+function highlight(spans, words, t) {
+  spans.forEach((s, k) => s.classList.toggle('on', !!words && t >= words[k][0] && t < words[k][1]));
+}
+
+function stop() {
+  if (playing) { try { playing.src.stop(); } catch {} playing.onEnd && playing.onEnd(); }
+  playing = null;
+}
+
+async function play(from, to, rate = 1, onTick = null, onEnd = null) {
+  stop();
+  const buf = await getBuffer(aliyah);
+  if (ctx.state === 'suspended') await ctx.resume();
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = rate;
+  src.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.03;
+  src.start(t0, Math.max(0, from));
+  const me = { src, t0, onEnd: () => { onTick && onTick(-1); onEnd && onEnd(); } };
+  playing = me;
+  const tick = () => {
+    if (playing !== me) return;
+    const pos = from + Math.max(0, ctx.currentTime - t0) * rate;
+    if (pos >= to) { stop(); return; }
+    onTick && onTick(pos);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return me;
+}
+
+function tapAlong(p, v, spans, box, changed) {
+  const n = v.w.length;
+  const rate = 0.75;
+  const taps = [p.start];
+  box.innerHTML = `<div class="tap">The pasuk plays a little slower. Tap the big button (or press the space bar)
+    each time a new word begins, starting with the second word.
+    <div class="row"><button class="big main">Next word</button><span class="cnt"></span>
+    <button class="cancel">Cancel</button></div></div>`;
+  const big = box.querySelector('.big');
+  const cnt = box.querySelector('.cnt');
+  let me = null;
+  const show = () => { cnt.textContent = `word ${taps.length + 1} of ${n}`; highlight(spans, taps.map((s, k) => [s, k + 1 < taps.length ? taps[k + 1] : 1e9]), taps[taps.length - 1] + 1e-6); };
+  const finish = (keep) => {
+    document.removeEventListener('keydown', key);
+    if (keep && taps.length === n) {
+      p.words = taps.map((s, k) => [r2(s), r2(k < n - 1 ? taps[k + 1] : p.end)]);
+      fixWords(p, n);
+      changed();
+      box.innerHTML = '<p>Saved. Press ▶ Whole pasuk to check the lighting.</p>';
+    } else if (keep) {
+      box.innerHTML = `<p class="warn">Only ${taps.length} of ${n} words were tapped, so nothing changed. Try again.</p>`;
+    } else box.innerHTML = '';
+    highlight(spans, null, -1);
+  };
+  const tap = () => {
+    if (!me || taps.length >= n) return;
+    const pos = p.start + (ctx.currentTime - me.t0) * rate;
+    taps.push(Math.min(pos, p.end - 0.05));
+    show();
+    if (taps.length === n) { stop(); finish(true); }
+  };
+  const key = (e) => { if (e.code === 'Space') { e.preventDefault(); tap(); } };
+  document.addEventListener('keydown', key);
+  big.onclick = tap;
+  box.querySelector('.cancel').onclick = () => { stop(); finish(false); };
+  play(p.start, p.end, rate, null, () => { if (taps.length < n) finish(true); }).then((m) => { me = m; show(); });
+}
+
+function save() {
+  clearTimeout(saveTimer);
+  document.getElementById('saved').textContent = 'Saving…';
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await fetch('/save', { method: 'POST', body: JSON.stringify(timings) });
+      const j = await r.json();
+      document.getElementById('saved').textContent = j.ok ? `Saved at ${new Date().toLocaleTimeString()}` : `NOT saved: ${j.error}`;
+    } catch (e) {
+      document.getElementById('saved').textContent = 'NOT saved: is the Timing Checker window still open?';
+    }
+  }, 400);
+}
+
+init().catch((e) => { document.getElementById('list').innerHTML = `<p class="warn">${e.message}</p>`; });
+</script>
+</body>
+</html>
