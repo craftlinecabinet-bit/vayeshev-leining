@@ -1,6 +1,6 @@
 # Version 1 (for reference only)
 
-`app.js` and `shell.html` are the first version of the app, built in a chat session. `shell.html` is the page and its styles; the published page was the two combined.
+`index-final.html` is the last published version, including a November 25 fix for the car's Bluetooth microphone (it picked the phone's own microphone and added a sound check). `app.js` and `shell.html` are the first version of the app, built in a chat session. `shell.html` is the page and its styles; the published page was the two combined.
 
 Worth porting:
 - The quiz generators: how a word is picked for each question type, and how wrong answers are chosen (`tropQuiz`, `havaraQuiz`, `stressQuiz`, `cardSheva`, `cardPattern`, `cardNext`, `cardLook`).

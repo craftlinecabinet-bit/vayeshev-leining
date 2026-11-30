@@ -39,8 +39,9 @@ A first version was built in a chat session. Its **data is good and should be re
 4. **There were two copies of the app.** One was inside the Claude app, one at the website, each with its own storage, so loading recordings in one didn't help the other. In this rebuild there is one app, the Android app (section 3).
 5. **The "installed" web app couldn't be found** on his phone. A real Android app (an installed app file, called an APK) shows up in the app drawer like any other app.
 6. **There was nothing to look at when things broke.** Add a Diagnostics screen (section 7.12).
-7. **The trop and vowels could only be hidden globally,** and there was **no pasuk index** or "now playing" indicator. These are core requirements now (sections 7.2–7.4).
-8. **The tune check gave one score for the whole pasuk at first.** Michael wants **each wrong word named, with its trop, and highlighted** (section 9).
+7. **In the car, opening the microphone grabbed the Tesla's own Bluetooth microphone.** That switched the car into phone-call mode and cut off the app's sound each time. A later fix (in the live `index.html`, November 25) picked the phone's own microphone and waited for the car to switch back. In the rebuild, avoid the problem from the start (sections 9.1 and 10).
+8. **The trop and vowels could only be hidden globally,** and there was **no pasuk index** or "now playing" indicator. These are core requirements now (sections 7.2–7.4).
+9. **The tune check gave one score for the whole pasuk at first.** Michael wants **each wrong word named, with its trop, and highlighted** (section 9).
 
 ---
 
@@ -325,6 +326,8 @@ The method combines **testing before re-reading** (pulling an answer out of memo
 - **Interruptions:** if navigation speaks or a call comes in, pause, then resume where it was.
 - **The screen** shows large text of the current pasuk and the result, readable by a passenger. Nothing on it requires reading while driving.
 
+**Sound check (keep this from version 1):** a button in Car mode, run once in the car on Bluetooth. It plays each kind of sound the app makes (spoken prompt, beep, Fessel's audio, his own voice played back) one at a time, says the step number out loud, and records which ones he heard through the car speakers. Show the result on the Diagnostics screen.
+
 **Later (only if time allows):** keep running with the screen off (an Android foreground service), and proper steering-wheel button handling (an Android media session).
 
 ---
@@ -373,7 +376,7 @@ data/
   Taamey_D.woff2, FONT-NOTICE.txt
 tools/
   build_data.py       rebuilds data.json from MAM (5.4)
-legacy/               version 1 code, for reference only (5.6)
+legacy/               version 1 code, for reference only (5.6); index-final.html includes the Nov 25 Bluetooth fix
 index.html etc.       the current live website (version 1); replace when the new web build is ready
 ```
 Keep downloaded MP3s out of the repository (add them to `.gitignore`).
