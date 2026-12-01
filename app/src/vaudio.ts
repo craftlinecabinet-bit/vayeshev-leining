@@ -53,4 +53,5 @@ export interface VAudioPlugin {
   ): Promise<PluginListenerHandle>;
 }
 
-export const VAudio = registerPlugin<VAudioPlugin>('VAudio');
+// On a computer (dev page with ?mock) a stand-in replaces the phone; see mock.ts.
+export const VAudio = registerPlugin<VAudioPlugin>('VAudio', { web: () => import('./mock').then((m) => new m.MockVAudio()) });
