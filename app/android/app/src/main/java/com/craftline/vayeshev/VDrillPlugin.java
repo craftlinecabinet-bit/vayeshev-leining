@@ -14,7 +14,11 @@ import android.media.AudioTrack;
 import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
+import android.media.MediaMetadata;
 import android.media.MediaRecorder;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -27,6 +31,8 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 
+import androidx.core.content.FileProvider;
+
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -37,6 +43,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
@@ -44,6 +52,7 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -249,6 +258,8 @@ public class VDrillPlugin extends Plugin {
                     byte[] bytes = new byte[len * 2];
                     ByteBuffer bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
                     for (int i = 0; i < len; i++) bb.putShort(all[from * frame + i]);
+                    String saveAs = call.getString("saveAs");
+                    if (saveAs != null && saveAs.matches("[A-Za-z0-9_.-]+")) saveAttempt(saveAs, bytes);
                     res.put("pcm", Base64.encodeToString(bytes, Base64.NO_WRAP));
                     res.put("sampleRate", RATE);
                     res.put("seconds", len / (double) RATE);
@@ -263,6 +274,115 @@ public class VDrillPlugin extends Plugin {
                 listening = false;
             }
         }).start();
+    }
+
+    // ---------- steering-wheel buttons and the car's "now playing" screen ----------
+
+    private MediaSession session;
+
+    private void emitButton(String action) {
+        JSObject o = new JSObject();
+        o.put("action", action);
+        notifyListeners("mediaButton", o);
+    }
+
+    @PluginMethod
+    public void mediaSession(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", true));
+        final String title = call.getString("title", "Vayeshev practice");
+        final String subtitle = call.getString("subtitle", "Vayeshev");
+        final boolean playing = Boolean.TRUE.equals(call.getBoolean("playing", true));
+        main.post(() -> {
+            try {
+                if (on) {
+                    if (session == null) {
+                        session = new MediaSession(getContext(), "VayeshevDrill");
+                        session.setCallback(new MediaSession.Callback() {
+                            @Override public void onSkipToNext() { emitButton("next"); }
+                            @Override public void onSkipToPrevious() { emitButton("again"); }
+                            @Override public void onPause() { emitButton("stop"); }
+                            @Override public void onStop() { emitButton("stop"); }
+                            @Override public void onPlay() { emitButton("hear"); }
+                        });
+                    }
+                    session.setPlaybackState(new PlaybackState.Builder()
+                        .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                            | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP)
+                        .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
+                            PlaybackState.PLAYBACK_POSITION_UNKNOWN, playing ? 1f : 0f)
+                        .build());
+                    session.setMetadata(new MediaMetadata.Builder()
+                        .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                        .putString(MediaMetadata.METADATA_KEY_ARTIST, subtitle)
+                        .build());
+                    session.setActive(true);
+                } else if (session != null) {
+                    session.setActive(false);
+                    session.release();
+                    session = null;
+                }
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Media session: " + e.getMessage());
+            }
+        });
+    }
+
+    // ---------- his recordings: kept on the phone so he can send them for tuning ----------
+
+    private File attemptsDir() {
+        File d = new File(getContext().getCacheDir(), "attempts");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private void saveAttempt(String name, byte[] pcm) {
+        try {
+            File out = new File(attemptsDir(), name + ".wav");
+            ByteBuffer h = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN);
+            h.put("RIFF".getBytes()).putInt(36 + pcm.length).put("WAVE".getBytes());
+            h.put("fmt ".getBytes()).putInt(16).putShort((short) 1).putShort((short) 1)
+                .putInt(RATE).putInt(RATE * 2).putShort((short) 2).putShort((short) 16);
+            h.put("data".getBytes()).putInt(pcm.length);
+            try (FileOutputStream os = new FileOutputStream(out)) {
+                os.write(h.array());
+                os.write(pcm);
+            }
+            File[] files = attemptsDir().listFiles((dir, fn) -> fn.endsWith(".wav"));
+            if (files != null && files.length > 80) {
+                Arrays.sort(files, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+                for (int i = 0; i < files.length - 80; i++) files[i].delete();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    @PluginMethod
+    public void shareAttempts(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            File dir = attemptsDir();
+            String log = call.getString("log", "");
+            try (FileOutputStream os = new FileOutputStream(new File(dir, "log.txt"))) {
+                os.write(log.getBytes("UTF-8"));
+            }
+            ArrayList<Uri> uris = new ArrayList<>();
+            File[] files = dir.listFiles();
+            if (files != null) for (File f : files) uris.add(FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f));
+            Intent send = new Intent(Intent.ACTION_SEND_MULTIPLE);
+            send.setType("*/*");
+            send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+            send.putExtra(Intent.EXTRA_SUBJECT, "Vayeshev leining recordings");
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, "Send the recordings");
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(chooser);
+            JSObject r = new JSObject();
+            r.put("count", uris.size());
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("Could not share: " + e.getMessage());
+        }
     }
 
     // ---------- speak and beep ----------
@@ -633,6 +753,7 @@ public class VDrillPlugin extends Plugin {
     protected void handleOnDestroy() {
         stopListening = true;
         if (tts != null) tts.shutdown();
+        if (session != null) session.release();
         super.handleOnDestroy();
     }
 }
